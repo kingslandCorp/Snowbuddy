@@ -1,5 +1,5 @@
 import { PhotonImage, SamplingFilter, resize } from "@cf-wasm/photon/workerd";
-import { WEBCAM_SOURCES } from "./webcam-sources.js";
+import { WEBCAM_SOURCES, RETIRED_SOURCES } from "./webcam-sources.js";
 
 const SNAPSHOT_PATH = /^\/webcam-snapshot\/([a-z0-9-]+)\/([a-z]+)\.jpg$/;
 const REFRESH_PATH = "/webcam-snapshot-refresh";
@@ -92,12 +92,13 @@ export default {
       // Internal cache key only -- bump when the compression logic changes
       // so old (e.g. pre-compression) cached responses can't shadow it.
       const cache = caches.default;
-      const cacheKey = new Request(`${url.toString()}${url.search ? "&" : "?"}_cv=5`, request);
+      const cacheKey = new Request(`${url.toString()}${url.search ? "&" : "?"}_cv=6`, request);
       const cached = await cache.match(cacheKey);
       if (cached) return cached;
 
       const [, slug, tier] = snapshotMatch;
       const key = `${slug}-${tier}`;
+      if (RETIRED_SOURCES.has(key)) return new Response("Not found", { status: 404 });
       // Ask the camera for its current image; if it is down, fall back to the
       // last copy the daily cron stored in KV.
       let image = null;

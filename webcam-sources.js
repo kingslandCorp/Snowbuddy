@@ -20,7 +20,6 @@ export const WEBCAM_SOURCES = {
   "courchevel-base": "https://www.trinum.com/ibox/ftpcam/courchevel-mairie_tremplins-olympiques.jpg",
   "courchevel-mid": "https://www.trinum.com/ibox/ftpcam/courchevel-mairie_altiport.jpg",
   "la-tania-base": "https://images.bergfex.at/webcams/?id=24704",
-  "la-tania-mid": "https://images.bergfex.at/webcams/?id=3677",
   "la-tania-summit": "https://images.bergfex.at/webcams/?id=4913",
   "meribel-base": "https://www.trinum.com/ibox/ftpcam/meribel_front-de-neige.jpg",
   "meribel-summit": "https://www.trinum.com/ibox/ftpcam/meribel_tougnete.jpg",
@@ -86,7 +85,6 @@ export const WEBCAM_SOURCES = {
   "schladming-mid": "https://images.bergfex.at/webcams/?id=977",
   "schladming-summit": "https://images.bergfex.at/webcams/?id=378",
   "bad-gastein-base": "https://images.bergfex.at/webcams/?id=5516",
-  "bad-gastein-mid": "https://images.bergfex.at/webcams/?id=7353",
   "bad-gastein-summit": "https://images.bergfex.at/webcams/?id=13961",
   "sestriere-base": "https://images.bergfex.at/webcams/?id=22828",
   "sestriere-mid": "https://images.bergfex.at/webcams/?id=22830",
@@ -118,7 +116,6 @@ export const WEBCAM_SOURCES = {
 
   // Switzerland
   "zermatt-base": "https://www.air-zermatt.ch/webcam/Zermatt.jpg",
-  "zermatt-mid": "https://webcam.wnd.ch/findeln/?ver=1457682227095",
   "verbier-mid": "https://backend.roundshot.com/cams/50/default",
   "st-moritz-summit": "https://wtvthmb.feratel.com/thumbnails/4000.jpeg?t=38",
   "st-moritz-mid": "https://wtvthmb.feratel.com/thumbnails/4001.jpeg?t=38",
@@ -176,3 +173,7 @@ export const WEBCAM_SOURCES = {
   "cortina-summit": "https://wtvhspt.feratel.com/hotspot/37/6290/3.jpeg",
   "madonna-di-campiglio-summit": "https://images.bergfex.at/webcams/?id=12326",
 };
+
+// Sources that returned a web page or a placeholder instead of a camera picture
+// (link check, 27 Dec 2026). Any stored copy is hidden too.
+export const RETIRED_SOURCES = new Set(["la-tania-mid", "bad-gastein-mid", "zermatt-mid"]);
