@@ -28,9 +28,7 @@ function WebcamTile({ href, title, imgSrc }: { href?: string; title: string; img
 
   const visual = (
     <div
-      className={`relative flex h-32 items-center justify-center overflow-hidden rounded-md bg-slate-100 ${
-        showImage ? "" : "opacity-50"
-      }`}
+      className="relative flex h-32 items-center justify-center overflow-hidden rounded-md bg-slate-100"
     >
       {showImage && (
         <img
@@ -40,7 +38,14 @@ function WebcamTile({ href, title, imgSrc }: { href?: string; title: string; img
           className="h-full w-full object-cover"
         />
       )}
-      <CameraIcon className={`absolute h-8 w-8 ${showImage ? "text-white/80 drop-shadow" : "text-slate-300"}`} />
+      {showImage ? (
+        <CameraIcon className="absolute h-8 w-8 text-white/80 drop-shadow" />
+      ) : (
+        <span className="flex flex-col items-center gap-1 text-slate-500">
+          <CameraIcon className="h-8 w-8" />
+          {href && <span className="text-xs font-semibold">View webcam page ↗</span>}
+        </span>
+      )}
     </div>
   );
 

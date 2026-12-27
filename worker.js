@@ -50,18 +50,24 @@ function chunk(array, size) {
   return chunks;
 }
 
+// How long a camera image is reused before the source is asked again.
+const LIVE_TTL_SECONDS = 900;
+
+async function fetchSourceImage(key) {
+  const res = await fetch(WEBCAM_SOURCES[key], {
+    headers: { "User-Agent": "Mozilla/5.0 (compatible; SnowBuddySnapshotBot/1.0; +https://www.snowbuddy.co.uk)" },
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) throw new Error(`${key}: HTTP ${res.status}`);
+  const contentType = res.headers.get("content-type") || "";
+  if (!contentType.startsWith("image/")) throw new Error(`${key}: not an image (${contentType})`);
+  return res.arrayBuffer();
+}
+
 async function captureSnapshots(env, keys) {
   const results = await Promise.allSettled(
     keys.map(async (key) => {
-      const sourceUrl = WEBCAM_SOURCES[key];
-      const res = await fetch(sourceUrl, {
-        headers: { "User-Agent": "Mozilla/5.0 (compatible; SnowBuddySnapshotBot/1.0; +https://www.snowbuddy.co.uk)" },
-      });
-      if (!res.ok) throw new Error(`${key}: HTTP ${res.status}`);
-      const contentType = res.headers.get("content-type") || "";
-      if (!contentType.startsWith("image/")) throw new Error(`${key}: not an image (${contentType})`);
-      const buffer = await res.arrayBuffer();
-      await env.WEBCAM_KV.put(key, buffer);
+      await env.WEBCAM_KV.put(key, await fetchSourceImage(key));
     })
   );
 
@@ -86,12 +92,23 @@ export default {
       // Internal cache key only -- bump when the compression logic changes
       // so old (e.g. pre-compression) cached responses can't shadow it.
       const cache = caches.default;
-      const cacheKey = new Request(`${url.toString()}${url.search ? "&" : "?"}_cv=4`, request);
+      const cacheKey = new Request(`${url.toString()}${url.search ? "&" : "?"}_cv=5`, request);
       const cached = await cache.match(cacheKey);
       if (cached) return cached;
 
       const [, slug, tier] = snapshotMatch;
-      const image = await env.WEBCAM_KV.get(`${slug}-${tier}`, "arrayBuffer");
+      const key = `${slug}-${tier}`;
+      // Ask the camera for its current image; if it is down, fall back to the
+      // last copy the daily cron stored in KV.
+      let image = null;
+      if (Object.hasOwn(WEBCAM_SOURCES, key)) {
+        try {
+          image = await fetchSourceImage(key);
+        } catch (err) {
+          console.log(`live fetch failed for ${key}: ${err?.message ?? err}`);
+        }
+      }
+      image ??= await env.WEBCAM_KV.get(key, "arrayBuffer");
       if (!image) {
         return new Response("Not found", { status: 404 });
       }
@@ -106,7 +123,7 @@ export default {
       const response = new Response(body, {
         headers: {
           "Content-Type": "image/jpeg",
-          "Cache-Control": "public, max-age=3600",
+          "Cache-Control": `public, max-age=${LIVE_TTL_SECONDS}`,
         },
       });
       ctx.waitUntil(cache.put(cacheKey, response.clone()));
