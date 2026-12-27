@@ -31,6 +31,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.snowbuddy.co.uk/resorts/la-tania</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.snowbuddy.co.uk/resorts/meribel</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
