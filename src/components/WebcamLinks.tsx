@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ResortWebcams } from "../data/resorts";
 import { TIERS } from "./TierIcon";
+import { snapshotUrl } from "../lib/snapshotUrl";
 
 function CameraIcon({ className }: { className?: string }) {
   return (
@@ -69,7 +70,7 @@ export function WebcamLinks({ slug, webcams }: { slug: string; webcams?: ResortW
     if (!webcams.general) return null;
     return (
       <div className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm sm:max-w-xs">
-        <WebcamTile href={webcams.general} title="Resort webcams" imgSrc={`/webcam-snapshot/${slug}/general.jpg`} />
+        <WebcamTile href={webcams.general} title="Resort webcams" imgSrc={snapshotUrl(slug, "general")} />
       </div>
     );
   }
@@ -84,7 +85,7 @@ export function WebcamLinks({ slug, webcams }: { slug: string; webcams?: ResortW
           <WebcamTile
             href={webcams[key] ?? webcams.general}
             title={`${label} webcam`}
-            imgSrc={`/webcam-snapshot/${slug}/${key}.jpg`}
+            imgSrc={snapshotUrl(slug, key)}
           />
         </div>
       ))}

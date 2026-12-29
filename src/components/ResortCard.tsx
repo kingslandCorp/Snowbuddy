@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { Resort } from "../data/resorts";
 import { massifTheme } from "../lib/massifTheme";
+import { snapshotUrl } from "../lib/snapshotUrl";
 
 // Homepage thumbnail doesn't need to be a specific tier -- any real photo
 // beats the flat gradient fallback, so try every captured tier in order
@@ -24,7 +25,7 @@ function usePhotoSrc(slug: string) {
   const [retried, setRetried] = useState(false);
 
   if (stageIndex < PHOTO_FALLBACK_ORDER.length) {
-    const base = `/webcam-snapshot/${slug}/${PHOTO_FALLBACK_ORDER[stageIndex]}.jpg`;
+    const base = snapshotUrl(slug, PHOTO_FALLBACK_ORDER[stageIndex]);
     return {
       src: retried ? `${base}?retry=1` : base,
       onError: () => {
